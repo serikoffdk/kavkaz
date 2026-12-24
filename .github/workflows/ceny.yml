@@ -1,4 +1,4 @@
-name: Цены номеров для Яндекс Карт
+name: Цены номеров для карт
 on:
   schedule:
     - cron: '20 4 * * *' # каждый день в 07:20 по Москве
@@ -17,10 +17,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: node .github/scripts/ceny.mjs
       - run: |
-          git add yandex/nomera.yml
+          git add yandex/nomera.yml yandex/nomera-2gis.yml
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Цены номеров для Яндекс Карт"
+          git commit -m "Цены номеров для карт"
           git pull --rebase
           git push

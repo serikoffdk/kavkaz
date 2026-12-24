@@ -1,8 +1,10 @@
-// Собирает yandex/nomera.yml для раздела «Товары и услуги» в Яндекс Картах.
+// Собирает два файла с номерами и ценами: yandex/nomera.yml для Яндекс Карт
+// и yandex/nomera-2gis.yml для 2ГИС (другая метка в ссылках, без слова «дешевле»: его запрещают правила 2ГИС).
 // Цены берёт из календаря TravelLine. Если ответ неполный или странный, файл не меняется.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-const HOTEL = 61714, DAYS = 60, OUT = 'yandex/nomera.yml';
+const HOTEL = 61714, DAYS = 60;
+const FEEDS = { yandex_maps: 'yandex/nomera.yml', '2gis': 'yandex/nomera-2gis.yml' };
 const API = 'https://ru-ibe.tlintegration.ru/ApiWebDistribution/AvailabilityCalendar/room_type_availability_2';
 const SITE = 'https://serikoffdk.github.io/kavkaz/img/';
 const ROOMS = [
@@ -38,16 +40,17 @@ export function parse(json) {
   return byRoom;
 }
 
-export function build(byRoom) {
+export function build(byRoom, source = 'yandex_maps') {
   const offers = [];
   for (const [id, slug, img, name, about] of ROOMS) {
     const prices = byRoom[id] || {};
     if (!Object.keys(prices).length) continue; // всё занято: номер временно не показываем
     const { price, date } = usual(prices);
     if (price < 2500 || price > 40000) throw new Error(`Странная цена ${price} у номера ${id}`);
-    const text = `${about} Завтрак и бассейн в цене. Цена за ночь на двоих, например ${day(date)}. В другие даты цена может отличаться.`;
+    const intro = source === '2gis' ? about.replace(', поэтому дешевле', '') : about;
+    const text = `${intro} Завтрак и бассейн в цене. Цена за ночь на двоих, например ${day(date)}. В другие даты цена может отличаться.`;
     if (text.length > 250) throw new Error(`Длинное описание: ${slug}`);
-    const url = `https://arkhyz-kavkaz.ru/booking/?room-type=${id}&utm_source=yandex_maps&utm_medium=card&utm_campaign=tovary&utm_content=${slug}`;
+    const url = `https://arkhyz-kavkaz.ru/booking/?room-type=${id}&utm_source=${source}&utm_medium=card&utm_campaign=tovary&utm_content=${slug}`;
     offers.push(`<offer id="${slug}"><name>${esc(name)}</name><vendor>Отель «Кавказ»</vendor><url>${esc(url)}</url><price>${price}</price><currencyId>RUB</currencyId><categoryId>1</categoryId><picture>${SITE}${img}.jpg</picture><description>${esc(text)}</description><shortDescription>${esc(text)}</shortDescription></offer>`);
   }
   if (offers.length < 3) throw new Error(`Номеров с ценами только ${offers.length}`);
@@ -62,11 +65,14 @@ if (process.argv[1]?.endsWith('ceny.mjs')) {
     if (!res.ok) throw new Error(`TravelLine ответил ${res.status}`);
     json = await res.json();
   }
-  const shop = build(parse(json));
-  const old = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
-  if (old.endsWith(shop)) console.log('Цены не изменились');
-  else {
-    writeFileSync(OUT, `<?xml version="1.0" encoding="UTF-8"?>\n<yml_catalog date="${msk(0)}T08:00:00+03:00">\n${shop}`);
-    console.log('Файл обновлён');
+  const byRoom = parse(json);
+  const shops = Object.entries(FEEDS).map(([source, out]) => [out, build(byRoom, source)]);
+  for (const [out, shop] of shops) {
+    const old = existsSync(out) ? readFileSync(out, 'utf8') : '';
+    if (old.endsWith(shop)) console.log(`${out}: цены не изменились`);
+    else {
+      writeFileSync(out, `<?xml version="1.0" encoding="UTF-8"?>\n<yml_catalog date="${msk(0)}T08:00:00+03:00">\n${shop}`);
+      console.log(`${out}: файл обновлён`);
+    }
   }
 }
