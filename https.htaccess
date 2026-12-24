@@ -1,0 +1,66 @@
+# Форма и кабинет TravelLine стоят на /booking/ и /guest-account/. Адреса TravelLine разрешены только там.
+# Адреса /booking/ и /guest-account/ не менять: на них ведут письма гостям, карты и старые ссылки.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-ZDDNOppPtkyP6TkwS6BYuAPTuLcqfTAde9u9yJfftuE=' 'sha256-5W0BUvBf4LuuGVusfac7X0a/yLuRzISPRdSieG1QteQ=' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; font-src 'self'; connect-src 'self' https://ru-ibe.tlintegration.ru https://mc.yandex.ru https://mc.yandex.com https://yastatic.net wss://mc.yandex.ru; frame-src blob: https://mc.yandex.ru https://yandex.ru; child-src blob: https://mc.yandex.ru; media-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.by https://metrica.yandex.com https://metrica.yandex.com.tr https://webvisor.com https://*.webvisor.com https://*.mtproxy.yandex.net; manifest-src 'self'; upgrade-insecure-requests"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+<If "%{REQUEST_URI} =~ m#^/(booking|guest-account)/#">
+Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-ZDDNOppPtkyP6TkwS6BYuAPTuLcqfTAde9u9yJfftuE=' 'sha256-5W0BUvBf4LuuGVusfac7X0a/yLuRzISPRdSieG1QteQ=' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com; style-src 'self' 'unsafe-inline' https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com https://fonts.googleapis.com; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com; font-src 'self' https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com data: https://fonts.gstatic.com; connect-src 'self' https://ru-ibe.tlintegration.ru https://mc.yandex.ru https://mc.yandex.com https://yastatic.net wss://mc.yandex.ru https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com; frame-src blob: https://mc.yandex.ru https://yandex.ru https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com; child-src blob: https://mc.yandex.ru https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com; media-src 'self'; form-action 'self' https://ru-ibe.tlintegration.ru https://ibe.tlintegration.ru https://ibe.tlintegration.com https://*.travellinecdn.com; base-uri 'none'; frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.by https://metrica.yandex.com https://metrica.yandex.com.tr https://webvisor.com https://*.webvisor.com https://*.mtproxy.yandex.net; manifest-src 'self'; upgrade-insecure-requests"
+</If>
+Header set Cache-Control "no-cache"
+<FilesMatch "\.(webp|svg|mp4)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+<FilesMatch "\.(js|woff2)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/xml text/plain image/svg+xml
+</IfModule>
+RewriteEngine On
+# старые адреса сразу ведут на новый, одним шагом
+RewriteRule ^ru\-ru/?$ https://arkhyz-kavkaz.ru/ [R=301,L]
+RewriteRule ^docs/privacy_policy_ru\.pdf/?$ https://arkhyz-kavkaz.ru/politika/ [R=301,L]
+RewriteRule ^search/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^preview/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^payment/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^complete/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^rooms/?$ https://arkhyz-kavkaz.ru/nomera/ [R=301,L]
+RewriteRule ^ru\-ru/rooms/?$ https://arkhyz-kavkaz.ru/nomera/ [R=301,L]
+RewriteRule ^services/?$ https://arkhyz-kavkaz.ru/basseyn/ [R=301,L]
+RewriteRule ^ru\-ru/services/?$ https://arkhyz-kavkaz.ru/basseyn/ [R=301,L]
+RewriteRule ^restaurants/?$ https://arkhyz-kavkaz.ru/zavtrak/ [R=301,L]
+RewriteRule ^ru\-ru/restaurants/?$ https://arkhyz-kavkaz.ru/zavtrak/ [R=301,L]
+RewriteRule ^about/?$ https://arkhyz-kavkaz.ru/ [R=301,L]
+RewriteRule ^ru\-ru/about/?$ https://arkhyz-kavkaz.ru/ [R=301,L]
+RewriteRule ^photos/?$ https://arkhyz-kavkaz.ru/foto/ [R=301,L]
+RewriteRule ^ru\-ru/photos/?$ https://arkhyz-kavkaz.ru/foto/ [R=301,L]
+RewriteRule ^special\-offers/?$ https://arkhyz-kavkaz.ru/tseny/ [R=301,L]
+RewriteRule ^ru\-ru/special\-offers/?$ https://arkhyz-kavkaz.ru/tseny/ [R=301,L]
+RewriteRule ^contacts/?$ https://arkhyz-kavkaz.ru/kontakty/ [R=301,L]
+RewriteRule ^ru\-ru/contacts/?$ https://arkhyz-kavkaz.ru/kontakty/ [R=301,L]
+RewriteRule ^ru\-ru/booking/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^ru\-ru/guest\-account/?$ https://arkhyz-kavkaz.ru/guest-account/ [R=301,L]
+RewriteRule ^ru-ru/(.+)$ https://arkhyz-kavkaz.ru/$1 [R=301,L]
+# адрес папки без косой черты
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.+[^/])$ https://arkhyz-kavkaz.ru/$1/ [R=301,L]
+# один главный адрес: https и без www
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://arkhyz-kavkaz.ru%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://arkhyz-kavkaz.ru%{REQUEST_URI} [R=301,L]
+# сезон: с мая по октябрь летняя версия главной и списка статей, адрес тот же
+RewriteCond %{THE_REQUEST} index-leto\.html
+RewriteRule ^(stati/)?index-leto\.html$ https://arkhyz-kavkaz.ru/$1 [R=301,L]
+RewriteCond %{TIME_MON} ^(05|06|07|08|09|10)$
+RewriteRule ^(stati/)?$ /$1index-leto.html [L]
