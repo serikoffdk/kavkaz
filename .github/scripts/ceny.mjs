@@ -15,6 +15,8 @@ const ROOMS = [
   [377009, '5-bolshaya-krovat-tsokol', 'og-r4a', 'Номер с большой кроватью, цокольный этаж, 24 м²', 'Окно под потолком, холодильника нет, поэтому дешевле.'],
   [377010, '6-dve-krovati-tsokol', 'og-r5b', 'Номер с двумя кроватями, цокольный этаж, 24 м²', 'Две кровати, окно под потолком, холодильника нет, поэтому дешевле.'],
 ];
+// 2ГИС не показывал этот номер: название почти совпадало с соседним.
+const NAMES_2GIS = { 377012: 'Номер на первом этаже с большой кроватью, 24 м²' };
 const MONTHS = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const day = d => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`;
@@ -47,11 +49,12 @@ export function build(byRoom, source = 'yandex_maps') {
     if (!Object.keys(prices).length) continue; // всё занято: номер временно не показываем
     const { price, date } = usual(prices);
     if (price < 2500 || price > 40000) throw new Error(`Странная цена ${price} у номера ${id}`);
+    const title = (source === '2gis' && NAMES_2GIS[id]) || name;
     const intro = source === '2gis' ? about.replace(', поэтому дешевле', '') : about;
     const text = `${intro} Завтрак и бассейн в цене. Цена за ночь на двоих, например ${day(date)}. В другие даты цена может отличаться.`;
     if (text.length > 250) throw new Error(`Длинное описание: ${slug}`);
     const url = `https://arkhyz-kavkaz.ru/booking/?room-type=${id}&utm_source=${source}&utm_medium=card&utm_campaign=tovary&utm_content=${slug}`;
-    offers.push(`<offer id="${slug}"><name>${esc(name)}</name><vendor>Отель «Кавказ»</vendor><url>${esc(url)}</url><price>${price}</price><currencyId>RUB</currencyId><categoryId>1</categoryId><picture>${SITE}${img}.jpg</picture><description>${esc(text)}</description><shortDescription>${esc(text)}</shortDescription></offer>`);
+    offers.push(`<offer id="${slug}"><name>${esc(title)}</name><vendor>Отель «Кавказ»</vendor><url>${esc(url)}</url><price>${price}</price><currencyId>RUB</currencyId><categoryId>1</categoryId><picture>${SITE}${img}.jpg</picture><description>${esc(text)}</description><shortDescription>${esc(text)}</shortDescription></offer>`);
   }
   if (offers.length < 3) throw new Error(`Номеров с ценами только ${offers.length}`);
   return `<shop><name>Кавказ</name><company>Отель «Кавказ»</company><url>https://arkhyz-kavkaz.ru/</url><currencies><currency id="RUB" rate="1"/></currencies><categories><category id="1">Номера</category></categories><offers>\n${offers.join('\n')}\n</offers></shop>\n</yml_catalog>\n`;
