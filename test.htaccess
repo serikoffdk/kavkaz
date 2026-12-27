@@ -51,10 +51,19 @@ RewriteRule ^contacts/?$ https://arkhyz-kavkaz.ru/kontakty/ [R=301,L]
 RewriteRule ^ru\-ru/contacts/?$ https://arkhyz-kavkaz.ru/kontakty/ [R=301,L]
 RewriteRule ^ru\-ru/booking/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
 RewriteRule ^ru\-ru/guest\-account/?$ https://arkhyz-kavkaz.ru/guest-account/ [R=301,L]
+RewriteRule ^ru\-ru/search/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^ru\-ru/preview/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^ru\-ru/payment/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
+RewriteRule ^ru\-ru/complete/?$ https://arkhyz-kavkaz.ru/booking/ [R=301,L]
 RewriteRule ^ru-ru/(.+)$ https://arkhyz-kavkaz.ru/$1 [R=301,L]
 # адрес папки без косой черты
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^(.+[^/])$ https://arkhyz-kavkaz.ru/$1/ [R=301,L]
+# файл index.html в адресе не показываем
+RewriteCond %{THE_REQUEST} \s/+([^\s?]*/)?index\.html[\s?]
+RewriteRule ^(.*/)?index\.html$ https://arkhyz-kavkaz.ru/$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(stati/)?index-leto\.html[\s?]
+RewriteRule ^(stati/)?index-leto\.html$ https://arkhyz-kavkaz.ru/$1 [R=301,L]
 # один главный адрес: https и без www
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://arkhyz-kavkaz.ru%{REQUEST_URI} [R=301,L]
@@ -63,7 +72,5 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://arkhyz-kavkaz.ru%{REQUEST_URI} [R=301,L]
 # сезон: с мая по октябрь летняя версия главной и списка статей, адрес тот же
-RewriteCond %{THE_REQUEST} index-leto\.html
-RewriteRule ^(stati/)?index-leto\.html$ https://arkhyz-kavkaz.ru/$1 [R=301,L]
 RewriteCond %{TIME_MON} ^(05|06|07|08|09|10)$
 RewriteRule ^(stati/)?$ /$1index-leto.html [L]
