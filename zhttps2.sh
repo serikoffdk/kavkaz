@@ -12,7 +12,7 @@ curl -fsSL -o hthttps.zip "https://raw.githubusercontent.com/serikoffdk/kavkaz/2
 echo "ac9bc5b9913c299e2c69d169461abe1a9dabef0bfcae5fab4910aa38254cdb2e  hthttps.zip" | sha256sum -c - || exit 1; unzip -tq hthttps.zip || exit 1
 [ -f old-dom.htaccess ] || cp -p "$C/.htaccess" old-dom.htaccess; unzip -oq hthttps.zip -d "$C" || exit 1; sleep 2
 r=$(q https://$D/ c.html); echo "после: $r"
-case "$r" in 200*) grep -q 'app.1017f33a.js' c.html || r=плохо;; esac
+case "$r" in 200*) grep -q 'app.655b283c.js' c.html || r=плохо;; esac
 case "$r" in 200*) ;; *) cp -p old-dom.htaccess "$C/.htaccess"; echo "вернул прежний"; exit 1;; esac
 for u in http://$D/ http://www.$D/zima/ https://www.$D/ https://$D/rooms/ https://$D/zima/ https://$D/booking/ https://$D/guest-account/ https://$D/sitemap.xml https://$D/net-takoy/; do echo "$u $(q $u c.html)"; done
 echo ГОТОВО; : > "$W/ok"
